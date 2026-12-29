@@ -1,0 +1,64 @@
+# Glyph Lab
+
+一个纯前端、完全本地的字体预览工具。拖入字体文件即可查看矢量样张、可变字体轴、命名实例、字符覆盖情况，所有解析都在浏览器里完成，文件不会离开本机。
+
+页面视觉沿用 parallaxis.cn 的白纸紫墨体系：Urbanist + Lekton、细边框与紫色强调，提供明暗两套主题，整体收敛成一块单屏工作台：左侧样张，右侧参数。
+
+## 使用
+
+直接双击 `pages/glyph/index.html` 即可，不需要构建、服务器或联网。也可以从 ALambda 首页（根目录 `index.html`）的工具卡片进入；页面右上角的网格按钮可返回首页。
+
+用任意静态服务器打开：
+
+```bash
+python -m http.server 8765
+# http://127.0.0.1:8765/pages/glyph/
+```
+
+## 功能
+
+- 支持 TTF、OTF、WOFF、WOFF2，可一次拖入多款字体
+- 顶栏字体下拉切换已载入字体，样张、轴、字符区同步更新
+- 自定义样张文字，内置中文、英文、数字、标点、长句预设
+- 字号滑杆 20–220 px，实时应用到样张
+- 解析 `fvar` 表，自动生成可变轴滑块与命名实例下拉；静态字体显示对应空状态
+- 字符表按大写、小写、数字、标点、中文取样分组，缺字自动标记
+- 覆盖检测：输入任意文字，逐个码位检查字体是否真正包含对应字形
+- 字体元信息折叠展示：格式、大小、字形数、码位数、UPM、轴、实例、版本、设计者
+- 首屏放样张和全部可调参数，字符与覆盖作为次要内容向下滚动
+- 明暗主题切换（与 ALambda 其它页面共用偏好），键盘与移动端可用，无第三方运行时依赖
+
+## 限制
+
+- TTC / OTC 字体合集暂不支持，需要先拆成单个字体
+- 单个文件上限 80 MB，最多同时载入 10 款字体
+- WOFF2 无法在纯前端高效解压 `fvar` 表，轴信息按常用轴估算，并在界面上标注；样张本身仍使用真实字体渲染
+- 覆盖检测依据 `cmap` 码位表，不等同于逐字形轮廓校验
+
+## 目录
+
+```text
+pages/glyph/index.html     Glyph Lab 页面结构
+assets/css/style.css       Glyph Lab 视觉系统与响应式布局
+assets/js/font-parse.js    sfnt / WOFF 解析、FontFace 加载
+assets/js/app.js           Glyph Lab 界面状态与交互
+assets/font/               自托管 Urbanist、Lekton 及 OFL 许可证（全站共用）
+assets/img/favicon.svg     站点图标
+```
+
+## 相关页面
+
+- ALambda 首页：`../../index.html`
+- Mark Lab（Markdown 工作台）：`../index.html`，说明见 `../README.md`
+
+## AI 生成与许可
+
+本页由 AI（DeepSeek）生成，并经人工审核与验收；代码与文档以 [MIT License](../../LICENSE) 开源，Copyright (c) 2026 Anming。
+
+## 字体许可
+
+界面字体 Urbanist 与 Lekton 以 SIL Open Font License 1.1 授权，许可证文本位于 `assets/font/`。用户载入的字体只在本机浏览器内使用，不会被复制或上传。
+
+## 浏览器
+
+面向支持 `FontFace`、CSS 自定义属性与 `font-variation-settings` 的现代浏览器（Chrome、Edge、Firefox、Safari 近期版本）。

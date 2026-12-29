@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Mark Lab — Markdown 实时预览与 HTML 转换</title>
+<meta name="description" content="左边写 Markdown，右边实时预览并转换为干净的 HTML。支持导出完整网页，全部在本地完成，不上传任何内容。" />
+<meta name="generator" content="AI-generated; ALambda Mark Lab" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="style.css" />
+<script>
+  /* 首帧前确定主题，避免闪白 */
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem('alambda.theme') || localStorage.getItem('marklab.theme'); } catch (e) {}
+    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0e0c15' : '#ffffff');
+  })();
+</script>
+</head>
+
+<body id="top">
+<a class="skip" href="#previewPane">跳到预览</a>
+
+<header class="bar">
+  <a class="brand" href="../index.html" title="返回 ALambda 首页">
+    <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.5c.9 6.3 3.2 8.6 9.5 9.5-6.3.9-8.6 3.2-9.5 9.5-.9-6.3-3.2-8.6-9.5-9.5C8.8 11.1 11.1 8.8 12 2.5Z" />
+    </svg>
+    <span class="brand__txt">MARK<span>/</span>LAB</span>
+  </a>
+
+  <span class="bar__sep" aria-hidden="true"></span>
+
+  <label class="sr-only" for="docTitle">文稿标题</label>
+  <input class="doc-title" id="docTitle" type="text" value="纸上集" maxlength="80"
+         spellcheck="false" autocomplete="off" placeholder="未命名文稿" title="点击重命名文稿" />
+
+  <span class="bar__meta" id="barMeta">0 WORDS</span>
+
+  <div class="bar__actions">
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换明暗主题" title="切换主题（T）">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.1" />
+        <path d="M12 2.2v2.4M12 19.4v2.4M2.2 12h2.4M19.4 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7" />
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.4 14.7A8.7 8.7 0 0 1 9.3 3.6a8.7 8.7 0 1 0 11.1 11.1Z" />
+      </svg>
+    </button>
+
+    <button class="btn btn--ghost" id="copyBtn" type="button" title="复制生成的 HTML 片段" aria-label="复制 HTML 片段">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <rect x="8.5" y="8.5" width="11" height="11" />
+        <path d="M15.5 8.5v-4h-11v11h4" />
+      </svg>
+      <span>复制 HTML</span>
+    </button>
+
+    <button class="btn btn--solid" id="exportBtn" type="button" title="下载一份带样式的完整 HTML 页面" aria-label="导出 HTML 页面">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true">
+        <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15" />
+      </svg>
+      <span>导出 HTML</span>
+    </button>
+  </div>
+</header>
+
+<div class="mview" role="tablist" aria-label="切换编辑与预览">
+  <button class="mview__btn is-on" id="tabEdit" type="button" role="tab" aria-selected="true">编辑</button>
+  <button class="mview__btn" id="tabPreview" type="button" role="tab" aria-selected="false">预览</button>
+</div>
+
+<main class="work" id="work" data-view="edit">
+  <!-- 左：Markdown 编辑 -->
+  <section class="pane pane--editor" aria-label="Markdown 编辑区">
+    <header class="pane__head">
+      <span class="pane__label">MARKDOWN</span>
+      <span class="pane__meta" id="saveState">已自动保存</span>
+      <span class="pane__rule" aria-hidden="true"></span>
+      <span class="pane__meta">UTF-8</span>
+    </header>
+
+    <div class="editor">
+      <label class="sr-only" for="editor">Markdown 内容</label>
+      <textarea class="editor__input" id="editor" spellcheck="false" autocomplete="off"
+                autocapitalize="off" placeholder="在这里写下 Markdown，右侧会实时排版…" aria-label="Markdown 输入"></textarea>
+    </div>
+
+    <footer class="pane__foot">
+      <span class="micro">拖入 .md 文件可打开</span>
+      <span class="micro" id="editorMeta">0 行</span>
+    </footer>
+  </section>
+
+  <!-- 右：实时预览 / HTML 源码 -->
+  <section class="pane pane--preview" id="previewPane" aria-label="HTML 预览区">
+    <header class="pane__head">
+      <span class="pane__label">PREVIEW</span>
+      <div class="seg" role="tablist" aria-label="预览模式">
+        <button class="seg__btn is-on" id="modePreview" type="button" role="tab" aria-selected="true">排版</button>
+        <button class="seg__btn" id="modeHtml" type="button" role="tab" aria-selected="false">HTML</button>
+      </div>
+      <span class="pane__rule" aria-hidden="true"></span>
+      <button class="link-btn" id="copyFragmentBtn" type="button" title="复制生成的 HTML 片段">复制 HTML</button>
+    </header>
+
+    <div class="preview__scroll" id="previewScroll">
+      <article class="prose" id="preview" aria-live="off"></article>
+      <pre class="html-view" id="htmlView" hidden><code id="htmlCode"></code></pre>
+    </div>
+
+    <footer class="pane__foot">
+      <div class="stats" id="stats">
+        <span class="stat"><b id="statWords">0</b> 字</span>
+        <span class="stat"><b id="statChars">0</b> 字符</span>
+        <span class="stat"><b id="statRead">0</b> 分钟读完</span>
+      </div>
+      <span class="micro pane__ready" id="readyNote"><i aria-hidden="true"></i> HTML READY</span>
+    </footer>
+  </section>
+</main>
+
+<div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+  <div class="drop-overlay__in">
+    <span class="drop-overlay__glyph">Md</span>
+    <p class="drop-overlay__title">松手载入文稿</p>
+    <p class="drop-overlay__sub">.md · .markdown · .txt</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 首次打开时展示的示例文稿（纯文本，不会被当作 HTML 解析） -->
+<script type="text/markdown" id="sampleDoc">
+# 纸上集
+
+> 写作是把散落的念头，折成一张可以寄出的纸。
+
+## 关于这个工作台
+
+左边写 **Markdown**，右边立刻变成排版好的 *HTML*。不用联网，也不用安装任何东西，所有内容都只留在这台电脑上。
+
+- 支持常用语法：标题、**加粗**、*斜体*、~~删除线~~、`行内代码`
+- 列表、引用、表格、代码块与任务清单
+- 写完以后，可以复制 HTML 片段，或者导出一份完整的网页
+
+## 一份小小的清单
+
+- [x] 把想法写下来
+- [x] 让排版自己长出来
+- [ ] 发给想分享的人
+
+## 代码的样子
+
+```js
+function greet(name) {
+  const lines = ['纸上', '心里', '远方'];
+  return `你好，${name} —— ${lines.join(' · ')}`;
+}
+
+console.log(greet('世界'));
+```
+
+## 一张表
+
+| 语法 | 写法 | 预览效果 |
+| :--- | :---: | ---: |
+| 标题 | `## 标题` | 章节标题 |
+| 强调 | `**重点**` | 醒目的重点 |
+| 引用 | `> 句子` | 带紫线的引用 |
+
+## 一个链接卡片
+
+把链接单独写在一行，它会变成一张可点击跳转的卡片，在新页面打开：
+
+[parallaxis.cn — 个人主页](https://parallaxis.cn)
+
+## 一段引用
+
+> 好的工具应该安静地待在旁边，等你需要的时候，才轻轻递上一支笔。
+
+---
+
+最后，替换掉这些文字，开始写你自己的东西吧。
+</script>
+
+<noscript>
+  <div class="noscript">这个页面需要 JavaScript 才能实时转换 Markdown。</div>
+</noscript>
+
+<script src="markdown.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

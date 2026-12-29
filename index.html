@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ALambda — 本地工具集</title>
+<meta name="description" content="ALambda 是一组纯本地运行的创作工具：Glyph Lab 字体预览与 Mark Lab Markdown 工作台。无需安装、不上传文件，打开浏览器就能用。" />
+<meta name="generator" content="AI-generated; ALambda" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/css/home.css" />
+<script>
+  /* 首帧前确定主题，避免闪白；与工具页面共用 alambda.theme */
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try {
+      saved = localStorage.getItem('alambda.theme') ||
+        localStorage.getItem('marklab.theme') ||
+        localStorage.getItem('glyphlab.theme');
+    } catch (e) {}
+    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0e0c15' : '#ffffff');
+  })();
+</script>
+</head>
+
+<body id="top">
+<a class="skip" href="#tools">跳到工具</a>
+
+<header class="bar">
+  <a class="brand" href="#top" title="ALambda 首页">
+    <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.5c.9 6.3 3.2 8.6 9.5 9.5-6.3.9-8.6 3.2-9.5 9.5-.9-6.3-3.2-8.6-9.5-9.5C8.8 11.1 11.1 8.8 12 2.5Z" />
+    </svg>
+    <span class="brand__txt">ALambda</span>
+    <span class="brand__sub" aria-hidden="true">TOOLS</span>
+  </a>
+
+  <nav class="nav" aria-label="主导航">
+    <a href="#tools">工具</a>
+    <a href="#about">理念</a>
+  </nav>
+
+  <div class="bar__actions">
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换明暗主题" title="切换主题（T）">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.1" />
+        <path d="M12 2.2v2.4M12 19.4v2.4M2.2 12h2.4M19.4 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7" />
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.4 14.7A8.7 8.7 0 0 1 9.3 3.6a8.7 8.7 0 1 0 11.1 11.1Z" />
+      </svg>
+    </button>
+    <a class="btn btn--solid" href="#tools">
+      <span>浏览工具</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true">
+        <path d="M12 5v14M6.5 13.5 12 19l5.5-5.5" />
+      </svg>
+    </a>
+  </div>
+</header>
+
+<main>
+  <!-- 首屏 -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero__copy">
+      <p class="eyebrow">ALAMBDA / LOCAL TOOLKIT</p>
+      <h1 class="hero__title" id="heroTitle">顺手的工具，<br />安静地待在<span class="hero__accent">浏览器</span>里。</h1>
+      <p class="hero__lead">ALambda 是一组纯本地运行的创作小工具。不用安装，不用登录，打开就能用；你的字体、文字与草稿，都只留在自己的电脑上。</p>
+      <div class="hero__cta">
+        <a class="btn btn--solid btn--lg" href="#tools">
+          <span>浏览工具</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true">
+            <path d="M12 5v14M6.5 13.5 12 19l5.5-5.5" />
+          </svg>
+        </a>
+        <a class="btn btn--line btn--lg" href="#about">设计理念</a>
+      </div>
+      <dl class="hero__meta">
+        <div><dt>TOOLS</dt><dd>02</dd></div>
+        <div><dt>LOCAL</dt><dd>100%</dd></div>
+        <div><dt>DEPENDENCIES</dt><dd>00</dd></div>
+      </dl>
+    </div>
+
+    <!-- 装饰样张：不参与朗读 -->
+    <div class="visual" aria-hidden="true">
+      <span class="visual__dots"></span>
+      <div class="plate">
+        <div class="plate__head">
+          <span class="micro">SPECIMEN · 001</span>
+          <span class="micro">GLYPH / LAB</span>
+        </div>
+        <div class="plate__stage">
+          <span class="plate__star"></span>
+          <span class="plate__glyph">Aa</span>
+          <span class="plate__axis">
+            <span class="plate__track"><i></i></span>
+            <span class="micro">W 300</span>
+          </span>
+        </div>
+        <div class="plate__foot">
+          <span class="micro">URBANIST · LEKTON</span>
+          <span class="plate__bars"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+
+      <div class="note-card">
+        <div class="note-card__head">
+          <span class="note-card__dot"></span>
+          <span class="micro">MARK / LAB</span>
+          <span class="micro note-card__meta">LIVE</span>
+        </div>
+        <div class="note-card__body">
+          <p><span class="note-card__kw">#</span> 纸上集</p>
+          <p><span class="note-card__muted">&gt;</span> 把念头折成一张纸</p>
+          <p><span class="note-card__kw">**排版**</span> 自己长出来</p>
+        </div>
+        <div class="note-card__foot">
+          <span class="note-card__pill">链接卡片</span>
+          <span class="note-card__arrow">↗</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 工具列表 -->
+  <section class="tools" id="tools" aria-labelledby="toolsTitle">
+    <div class="wrap">
+      <header class="section__head">
+        <div class="section__heading">
+          <span class="section__no">01</span>
+          <h2 class="section__title" id="toolsTitle">工具</h2>
+          <span class="section__en" aria-hidden="true">TOOLS</span>
+        </div>
+        <span class="micro">02 TOOLS · LOCAL FIRST</span>
+      </header>
+
+      <div class="tool-grid">
+        <a class="tool" href="pages/glyph/index.html">
+          <header class="tool__top">
+            <span class="tool__no">01</span>
+            <span class="tool__kind">FONT / 字体</span>
+            <span class="tool__go" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square">
+                <path d="M7 17 17 7M9 7h8v8" />
+              </svg>
+            </span>
+          </header>
+          <div class="tool__main">
+            <div class="tool__glyph" aria-hidden="true"><span>Aa</span></div>
+            <div class="tool__info">
+              <h3 class="tool__name">Glyph Lab</h3>
+              <p class="tool__sub">本地字体预览</p>
+              <p class="tool__desc">把字体文件拖进浏览器，即时查看矢量样张、可变字体轴、命名实例与字符覆盖。解析全部在本机完成，文件不会上传。</p>
+              <ul class="tool__tags" aria-label="主要功能">
+                <li>可变轴</li>
+                <li>字符覆盖</li>
+                <li>拖放即用</li>
+              </ul>
+            </div>
+          </div>
+          <footer class="tool__foot">
+            <span class="micro">TTF · OTF · WOFF · WOFF2</span>
+            <span class="tool__open">打开工具 <span class="tool__open-arrow" aria-hidden="true">→</span></span>
+          </footer>
+        </a>
+
+        <a class="tool" href="pages/index.html">
+          <header class="tool__top">
+            <span class="tool__no">02</span>
+            <span class="tool__kind">TEXT / 写作</span>
+            <span class="tool__go" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square">
+                <path d="M7 17 17 7M9 7h8v8" />
+              </svg>
+            </span>
+          </header>
+          <div class="tool__main">
+            <div class="tool__glyph" aria-hidden="true"><span>Md</span></div>
+            <div class="tool__info">
+              <h3 class="tool__name">Mark Lab</h3>
+              <p class="tool__sub">Markdown 工作台</p>
+              <p class="tool__desc">左边写 Markdown，右边实时排版。支持链接卡片、代码高亮与一键复制，也能导出带样式的完整 HTML 页面。</p>
+              <ul class="tool__tags" aria-label="主要功能">
+                <li>实时预览</li>
+                <li>链接卡片</li>
+                <li>导出 HTML</li>
+              </ul>
+            </div>
+          </div>
+          <footer class="tool__foot">
+            <span class="micro">MD → HTML · LOCAL DRAFT</span>
+            <span class="tool__open">打开工具 <span class="tool__open-arrow" aria-hidden="true">→</span></span>
+          </footer>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 关于 -->
+  <section class="about" id="about" aria-labelledby="aboutTitle">
+    <div class="wrap">
+      <header class="section__head">
+        <div class="section__heading">
+          <span class="section__no">02</span>
+          <h2 class="section__title" id="aboutTitle">关于</h2>
+          <span class="section__en" aria-hidden="true">ABOUT</span>
+        </div>
+        <span class="micro">ETHOS / 03 NOTES</span>
+      </header>
+
+      <div class="about__grid">
+        <div class="about__lead">
+          <span class="about__star" aria-hidden="true"></span>
+          <h3 class="about__statement">少一点打扰，<br />多一点顺手。</h3>
+          <p class="about__text">ALambda 想做的，是把那些每天都会用到的小工具，做得安静、克制、可靠。它们不追着你要账号，不把文件传到云端，也不会在灵感来的时候弹出提示。</p>
+        </div>
+
+        <ol class="principles">
+          <li class="principle">
+            <span class="principle__no">01</span>
+            <div>
+              <h4 class="principle__title">本地优先</h4>
+              <p class="principle__desc">文件只在浏览器里解析和处理，不上传、不联网，断网时也能照常工作。</p>
+            </div>
+          </li>
+          <li class="principle">
+            <span class="principle__no">02</span>
+            <div>
+              <h4 class="principle__title">零依赖</h4>
+              <p class="principle__desc">纯前端实现，打开 HTML 就能用，不需要构建、安装或任何第三方运行时。</p>
+            </div>
+          </li>
+          <li class="principle">
+            <span class="principle__no">03</span>
+            <div>
+              <h4 class="principle__title">纸墨美学</h4>
+              <p class="principle__desc">白纸、细线、紫墨与四角星，界面退到内容后面，耐看也耐用。</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <div class="foot__brand">
+      <svg class="foot__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.5c.9 6.3 3.2 8.6 9.5 9.5-6.3.9-8.6 3.2-9.5 9.5-.9-6.3-3.2-8.6-9.5-9.5C8.8 11.1 11.1 8.8 12 2.5Z" />
+      </svg>
+      <div>
+        <p class="foot__name">ALambda</p>
+        <p class="foot__note">把顺手的工具，做得安静一点。</p>
+      </div>
+    </div>
+    <nav class="foot__links" aria-label="页脚导航">
+      <a href="#tools">工具</a>
+      <a href="#about">理念</a>
+      <a href="pages/glyph/index.html">Glyph Lab</a>
+      <a href="pages/index.html">Mark Lab</a>
+      <a href="#top">回到顶部 ↑</a>
+    </nav>
+  </div>
+  <div class="wrap foot__base">
+    <span class="micro">© 2026 ALAMBDA · LOCAL TOOLS</span>
+    <span class="foot__credits">
+      <span class="micro">网页由 AI 生成</span>
+      <a class="micro foot__license" href="https://github.com/Anming1379/al.parallaxis.cn/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT LICENSE</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeBtn');
+    var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+    var KEY = 'alambda.theme';
+
+    function readSaved() {
+      try {
+        return localStorage.getItem(KEY) ||
+          localStorage.getItem('marklab.theme') ||
+          localStorage.getItem('glyphlab.theme');
+      } catch (e) { return null; }
+    }
+
+    function apply(theme) {
+      var isDark = theme === 'dark';
+      root.dataset.theme = isDark ? 'dark' : 'light';
+      root.style.colorScheme = isDark ? 'dark' : 'light';
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', isDark ? '#0e0c15' : '#ffffff');
+      if (btn) {
+        btn.setAttribute('aria-label', isDark ? '切换到亮色主题' : '切换到暗色主题');
+        btn.title = isDark ? '切换到亮色主题（T）' : '切换到暗色主题（T）';
+      }
+    }
+
+    function toggle(origin) {
+      var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      if (!document.startViewTransition || reduceMQ.matches) {
+        apply(next);
+        return;
+      }
+      var x = origin && typeof origin.clientX === 'number' ? origin.clientX : window.innerWidth * 0.5;
+      var y = origin && typeof origin.clientY === 'number' ? origin.clientY : 0;
+      var r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      var vt = document.startViewTransition(function () { apply(next); });
+      vt.ready.then(function () {
+        root.animate(
+          {
+            clipPath: [
+              'circle(0px at ' + x + 'px ' + y + 'px)',
+              'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'
+            ]
+          },
+          {
+            duration: 620,
+            easing: 'cubic-bezier(.16,1,.3,1)',
+            pseudoElement: '::view-transition-new(root)'
+          }
+        );
+      }).catch(function () {});
+    }
+
+    if (btn) btn.addEventListener('click', function (e) { toggle(e); });
+
+    window.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      var tag = String((e.target && e.target.tagName) || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (String(e.key || '').toLowerCase() === 't') {
+        e.preventDefault();
+        toggle(e);
+      }
+    }, { passive: false });
+
+    var onSystem = function (e) {
+      if (!readSaved()) apply(e.matches ? 'dark' : 'light');
+    };
+    if (darkMQ.addEventListener) darkMQ.addEventListener('change', onSystem);
+    else if (darkMQ.addListener) darkMQ.addListener(onSystem);
+
+    apply(root.dataset.theme || 'light');
+  })();
+</script>
+</body>
+</html>

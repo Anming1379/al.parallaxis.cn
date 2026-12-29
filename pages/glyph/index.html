@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Glyph Lab — 本地字体预览</title>
+<meta name="description" content="拖入本地字体，即时预览 TTF、OTF、WOFF、WOFF2。" />
+<meta name="generator" content="AI-generated; ALambda Glyph Lab" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../../assets/css/style.css" />
+<script>
+  /* 首帧前确定主题，避免闪白；与 ALambda 其它页面共用 alambda.theme */
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem('alambda.theme') || localStorage.getItem('glyphlab.theme'); } catch (e) {}
+    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0e0c15' : '#ffffff');
+  })();
+</script>
+</head>
+
+<body id="top">
+<a class="skip" href="#display">跳到预览</a>
+
+<header class="bar">
+  <a class="brand" href="#top" title="回到顶部">
+    <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.5c.9 6.3 3.2 8.6 9.5 9.5-6.3.9-8.6 3.2-9.5 9.5-.9-6.3-3.2-8.6-9.5-9.5C8.8 11.1 11.1 8.8 12 2.5Z" />
+    </svg>
+    <span class="brand__txt">GLYPH<span>/</span>LAB</span>
+  </a>
+
+  <div class="bar__font" id="fontPicker" hidden>
+    <label class="sr-only" for="fontSelect">当前字体</label>
+    <select class="bar__select" id="fontSelect"></select>
+    <button class="icon-btn icon-btn--sm" id="removeBtn" type="button" title="移除当前字体" aria-label="移除当前字体">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  </div>
+
+  <span class="bar__count" id="fontCount">00 FONTS</span>
+
+  <div class="bar__actions">
+    <a class="icon-btn" href="../../index.html" title="返回 ALambda 首页" aria-label="返回 ALambda 首页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+      </svg>
+    </a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换明暗主题" title="切换主题（T）">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.1" />
+        <path d="M12 2.2v2.4M12 19.4v2.4M2.2 12h2.4M19.4 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7" />
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.4 14.7A8.7 8.7 0 0 1 9.3 3.6a8.7 8.7 0 1 0 11.1 11.1Z" />
+      </svg>
+    </button>
+    <button class="btn btn--solid" id="openBtn" type="button" aria-label="打开字体">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true">
+        <path d="M12 16V4M7.5 8.5 12 4l4.5 4.5M4 15v4.5a.5.5 0 0 0 .5.5h15a.5.5 0 0 0 .5-.5V15" />
+      </svg>
+      <span>打开字体</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- 空状态 / 拖放入口 -->
+  <section class="welcome" id="previewEmpty">
+    <div class="dropzone" id="dropzone" role="button" tabindex="0">
+      <span class="dropzone__glyph" aria-hidden="true">Aa</span>
+      <p class="dropzone__title">把字体拖进来</p>
+      <p class="dropzone__sub">TTF · OTF · WOFF · WOFF2 · 或点击选择</p>
+    </div>
+  </section>
+
+  <!-- 单屏工作台 -->
+  <section class="work" id="studio" hidden>
+    <article class="specimen" aria-label="当前字体样张">
+      <header class="specimen__head">
+        <div class="specimen__id">
+          <h1 class="specimen__name" id="fontName">—</h1>
+          <p class="specimen__meta" id="fontMeta">—</p>
+        </div>
+        <div class="badges" id="fontBadges"></div>
+      </header>
+
+      <div class="specimen__canvas">
+        <div class="specimen__text font-apply" id="display" contenteditable="true" spellcheck="false"
+             role="textbox" aria-label="预览文字" data-placeholder="输入一些文字…">Aa 字体 Gg 0123</div>
+      </div>
+
+      <footer class="specimen__foot">
+        <div class="presets" id="presets" aria-label="快速替换预览文字">
+          <button type="button" data-sample="Aa 字体 Gg 0123">中英</button>
+          <button type="button" data-sample="Handgloves &amp; Hamburgefonstiv">英文</button>
+          <button type="button" data-sample="0123456789 — 2026">数字</button>
+          <button type="button" data-sample="!?&amp;@#%*()[]{}“”—…">标点</button>
+          <button type="button" data-sample="字体是语言的容器，也是形状的秩序。">长句</button>
+        </div>
+        <span class="micro" id="displayCount">13 CHARACTERS</span>
+      </footer>
+    </article>
+
+    <aside class="panel" aria-label="字体参数">
+      <section class="ctrl">
+        <div class="ctrl__head">
+          <span class="ctrl__title">字号</span>
+          <span class="ctrl__val" id="sizeValue">88 PX</span>
+        </div>
+        <input class="range range--size" id="sizeRange" type="range" min="20" max="220" step="1" value="88" aria-label="预览字号" />
+        <div class="ctrl__scale"><span>20</span><span>220</span></div>
+      </section>
+
+      <section class="ctrl ctrl--axes">
+        <div class="ctrl__head">
+          <span class="ctrl__title">可变轴</span>
+          <span class="ctrl__note" id="axesNote">AUTO DETECT</span>
+          <button class="link-btn" id="resetAxes" type="button">复位</button>
+        </div>
+
+        <div class="hint" id="axesEmpty">
+          <p class="hint__title" id="axesEmptyTitle">等一款字体</p>
+        </div>
+
+        <div id="axesPanel" hidden>
+          <div class="axes" id="axesGrid"></div>
+        </div>
+      </section>
+
+      <section class="ctrl" id="instances" hidden>
+        <div class="ctrl__head">
+          <span class="ctrl__title">命名实例</span>
+          <span class="ctrl__note" id="instancesNote">—</span>
+        </div>
+        <select class="select" id="instancesSelect" aria-label="命名实例"></select>
+      </section>
+
+      <details class="ctrl ctrl--meta">
+        <summary class="ctrl__head">
+          <span class="ctrl__title">字体信息</span>
+          <span class="ctrl__note">DETAILS</span>
+        </summary>
+        <dl class="meta" id="metaList"></dl>
+      </details>
+    </aside>
+  </section>
+
+  <!-- 次要区域：字符与覆盖 -->
+  <section class="secondary" id="chars" hidden>
+    <div class="secondary__in">
+      <header class="secondary__head">
+        <h2 class="secondary__title">字符与覆盖</h2>
+        <span class="micro" id="charsNote">A–Z · 0–9</span>
+      </header>
+
+      <div id="charsPanel" hidden>
+        <div class="char-groups" id="charGroups"></div>
+
+        <div class="coverage" id="coverage">
+          <div class="coverage__head">
+            <p class="coverage__title">覆盖检测</p>
+            <label class="coverage__field">
+              <span class="micro">TEXT TO TEST</span>
+              <input id="coverageInput" type="text" value="永和九年 AaBb 0123，。" autocomplete="off" spellcheck="false" />
+            </label>
+          </div>
+          <div class="coverage__summary" id="coverageSummary" aria-live="polite">—</div>
+          <div class="coverage__result" id="coverageResult"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+  <div class="drop-overlay__in">
+    <span class="drop-overlay__glyph">Aa</span>
+    <p class="drop-overlay__title">松手就好</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<input type="file" id="fileInput" accept=".ttf,.otf,.woff,.woff2,.ttc,font/ttf,font/otf,font/woff,font/woff2" multiple hidden />
+
+<noscript>
+  <div class="noscript">需要启用 JavaScript 才能预览字体。</div>
+</noscript>
+
+<script src="../../assets/js/font-parse.js" defer></script>
+<script src="../../assets/js/app.js" defer></script>
+</body>
+</html>
