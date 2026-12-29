@@ -4,13 +4,13 @@
 
 ## 使用
 
-直接双击 `pages/index.html` 即可使用，不需要构建、服务器或联网。也可以从 ALambda 首页（`../index.html`）的 Mark Lab 卡片进入；页面左上角的品牌可返回首页。
+直接双击 `pages/mark-lab.html` 即可使用，不需要构建、服务器或联网。也可以从 ALambda 首页（`../index.html`）的 Mark Lab 卡片进入；页面左上角的品牌可返回首页。
 
 也可以从项目根目录启动任意静态服务器：
 
 ```bash
 python -m http.server 8765
-# http://127.0.0.1:8765/pages/
+# http://127.0.0.1:8765/pages/mark-lab.html
 ```
 
 ## 功能
@@ -39,7 +39,7 @@ python -m http.server 8765
 ## 目录
 
 ```text
-pages/index.html      页面结构与示例文稿
+pages/mark-lab.html   页面结构与示例文稿
 pages/style.css       视觉系统、预览排版与响应式
 pages/markdown.js     零依赖 Markdown → HTML 解析器与语法高亮
 pages/app.js          界面状态、快捷键、草稿与导入导出

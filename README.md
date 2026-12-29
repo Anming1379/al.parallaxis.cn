@@ -9,8 +9,8 @@ ALambda 是一个纯前端、完全本地的工具网站。视觉沿用 parallax
 
 ## 工具
 
-- **Glyph Lab**（`pages/glyph/index.html`）— 本地字体预览：拖入 TTF、OTF、WOFF、WOFF2 即可查看矢量样张、可变字体轴、命名实例与字符覆盖，文件不会上传。
-- **Mark Lab**（`pages/index.html`）— Markdown 工作台：左栏编辑、右栏实时预览，支持链接卡片、代码高亮与一键复制，可导出带样式的完整 HTML 页面。
+- **Glyph Lab**（`pages/glyph-lab.html`）— 本地字体预览：拖入 TTF、OTF、WOFF、WOFF2 即可查看矢量样张、可变字体轴、命名实例与字符覆盖，文件不会上传。
+- **Mark Lab**（`pages/mark-lab.html`）— Markdown 工作台：左栏编辑、右栏实时预览，支持链接卡片、代码高亮与一键复制，可导出带样式的完整 HTML 页面。
 
 ## 使用
 
@@ -21,8 +21,8 @@ ALambda 是一个纯前端、完全本地的工具网站。视觉沿用 parallax
 ```bash
 python -m http.server 8765
 # 首页            http://127.0.0.1:8765/
-# Glyph Lab       http://127.0.0.1:8765/pages/glyph/
-# Mark Lab        http://127.0.0.1:8765/pages/
+# Glyph Lab       http://127.0.0.1:8765/pages/glyph-lab.html
+# Mark Lab        http://127.0.0.1:8765/pages/mark-lab.html
 ```
 
 每个工具页都提供返回 ALambda 首页的入口；三个页面共用明暗主题偏好（`localStorage` 键 `alambda.theme`，兼容旧的 `glyphlab.theme` 与 `marklab.theme`）。
@@ -37,13 +37,13 @@ assets/js/app.js           Glyph Lab 交互
 assets/js/font-parse.js    Glyph Lab 字体解析
 assets/font/               自托管 Urbanist、Lekton 及 OFL 许可证（全站共用）
 assets/img/favicon.svg     站点图标
-pages/glyph/index.html     Glyph Lab 字体预览
-pages/glyph/README.md      Glyph Lab 说明
-pages/index.html           Mark Lab Markdown 工作台
+pages/glyph-lab.html       Glyph Lab 字体预览
+pages/glyph-lab.md         Glyph Lab 说明
+pages/mark-lab.html        Mark Lab Markdown 工作台
 pages/style.css            Mark Lab 样式
 pages/markdown.js          Mark Lab 解析器与语法高亮
 pages/app.js               Mark Lab 交互与导入导出
-pages/README.md            Mark Lab 说明
+pages/mark-lab.md          Mark Lab 说明
 LICENSE                    MIT License
 ```
 

@@ -6,13 +6,13 @@
 
 ## 使用
 
-直接双击 `pages/glyph/index.html` 即可，不需要构建、服务器或联网。也可以从 ALambda 首页（根目录 `index.html`）的工具卡片进入；页面右上角的网格按钮可返回首页。
+直接双击 `pages/glyph-lab.html` 即可，不需要构建、服务器或联网。也可以从 ALambda 首页（根目录 `index.html`）的工具卡片进入；页面右上角的网格按钮可返回首页。
 
 用任意静态服务器打开：
 
 ```bash
 python -m http.server 8765
-# http://127.0.0.1:8765/pages/glyph/
+# http://127.0.0.1:8765/pages/glyph-lab.html
 ```
 
 ## 功能
@@ -38,7 +38,7 @@ python -m http.server 8765
 ## 目录
 
 ```text
-pages/glyph/index.html     Glyph Lab 页面结构
+pages/glyph-lab.html       Glyph Lab 页面结构
 assets/css/style.css       Glyph Lab 视觉系统与响应式布局
 assets/js/font-parse.js    sfnt / WOFF 解析、FontFace 加载
 assets/js/app.js           Glyph Lab 界面状态与交互
@@ -48,12 +48,12 @@ assets/img/favicon.svg     站点图标
 
 ## 相关页面
 
-- ALambda 首页：`../../index.html`
-- Mark Lab（Markdown 工作台）：`../index.html`，说明见 `../README.md`
+- ALambda 首页：`../index.html`
+- Mark Lab（Markdown 工作台）：`mark-lab.html`，说明见 `mark-lab.md`
 
 ## AI 生成与许可
 
-本页由 AI（DeepSeek）生成，并经人工审核与验收；代码与文档以 [MIT License](../../LICENSE) 开源，Copyright (c) 2026 Anming。
+本页由 AI（DeepSeek）生成，并经人工审核与验收；代码与文档以 [MIT License](../LICENSE) 开源，Copyright (c) 2026 Anming。
 
 ## 字体许可
 
