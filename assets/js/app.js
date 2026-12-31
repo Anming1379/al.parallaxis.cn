@@ -100,9 +100,12 @@
     return null;
   }
 
+  function isLikelyFontName(name) {
+    return /\.(ttf|otf|woff2?|ttc)$/i.test(String(name || ''));
+  }
+
   function isLikelyFont(file) {
-    var name = String(file.name || '').toLowerCase();
-    if (/\.(ttf|otf|woff2?|ttc)$/.test(name)) return true;
+    if (isLikelyFontName(file.name)) return true;
     return /font|opentype|truetype|woff/.test(String(file.type || '').toLowerCase());
   }
 
@@ -250,11 +253,88 @@
     if (dragDepth <= 0) hideDropOverlay();
   });
 
+  var MAX_DROP_DEPTH = 16;
+
+  /* 递归读取拖入的文件夹（FileSystemEntry），把其中所有字体文件收集起来 */
+  function collectEntryFiles(entry, out, depth) {
+    return new Promise(function (resolve) {
+      if (!entry || depth > MAX_DROP_DEPTH) { resolve(); return; }
+      if (entry.isFile) {
+        if (!isLikelyFontName(entry.name)) { resolve(); return; }
+        entry.file(function (file) {
+          if (isLikelyFont(file)) out.push(file);
+          resolve();
+        }, function () { resolve(); });
+        return;
+      }
+      if (!entry.isDirectory) { resolve(); return; }
+      var reader = entry.createReader();
+      var children = [];
+      function readNext() {
+        reader.readEntries(function (batch) {
+          if (!batch || !batch.length) {
+            var chain = Promise.resolve();
+            children.forEach(function (child) {
+              chain = chain.then(function () { return collectEntryFiles(child, out, depth + 1); });
+            });
+            chain.then(resolve, resolve);
+            return;
+          }
+          children = children.concat(Array.prototype.slice.call(batch));
+          readNext();
+        }, function () { resolve(); });
+      }
+      readNext();
+    });
+  }
+
+  function collectEntryRoots(entries) {
+    var out = [];
+    var chain = Promise.resolve();
+    entries.forEach(function (entry) {
+      chain = chain.then(function () { return collectEntryFiles(entry, out, 0); });
+    });
+    return chain.then(function () { return out; });
+  }
+
   window.addEventListener('drop', function (e) {
-    if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+    var dt = e.dataTransfer;
+    if (!dt) return;
+    var files = dt.files ? Array.prototype.slice.call(dt.files) : [];
+    var entries = [];
+    var hasDirectory = false;
+    var items = dt.items;
+    if (items && items.length) {
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        if (!item || item.kind !== 'file') continue;
+        var entry = null;
+        try { entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null; } catch (err) { entry = null; }
+        if (!entry) continue;
+        entries.push(entry);
+        if (entry.isDirectory) hasDirectory = true;
+      }
+    }
+    if (!hasDirectory && !files.length && !entries.length) return;
     e.preventDefault();
     hideDropOverlay();
-    queueFiles(e.dataTransfer.files);
+
+    /* 普通文件直接走原路径；包含文件夹时递归收集字体（可混合拖入） */
+    if (!hasDirectory && files.length) {
+      queueFiles(files);
+      return;
+    }
+    if (hasDirectory) toast('正在读取拖入的字体…', 'info', 0);
+    collectEntryRoots(entries).then(function (collected) {
+      if (collected.length) {
+        queueFiles(collected);
+      } else {
+        toast('拖入的文件或文件夹里没有找到字体哦。支持 .ttf / .otf / .woff / .woff2。', 'error', 4200);
+      }
+    }).catch(function (err) {
+      console.error('[GlyphLab]', err);
+      toast('读取文件夹时出了点问题：' + (err && err.message ? err.message : '未知错误'), 'error', 4500);
+    });
   });
 
   window.addEventListener('dragend', hideDropOverlay);

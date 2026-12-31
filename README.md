@@ -9,7 +9,7 @@ ALambda 是一个纯前端、完全本地的工具网站。视觉沿用 parallax
 
 ## 工具
 
-- **Glyph Lab**（`pages/glyph-lab.html`）— 本地字体预览：拖入 TTF、OTF、WOFF、WOFF2 即可查看矢量样张、可变字体轴、命名实例与字符覆盖，文件不会上传。
+- **Glyph Lab**（`pages/glyph-lab.html`）— 本地字体预览：拖入 TTF、OTF、WOFF、WOFF2 文件或整个字体文件夹（含子文件夹）即可批量查看矢量样张、可变字体轴、命名实例与字符覆盖，文件不会上传。
 - **Mark Lab**（`pages/mark-lab.html`）— Markdown 工作台：左栏编辑、右栏实时预览，支持链接卡片、代码高亮与一键复制，可导出带样式的完整 HTML 页面。
 
 ## 使用
