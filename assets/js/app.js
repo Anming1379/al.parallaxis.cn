@@ -11,7 +11,7 @@
   var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   var darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
   var THEME_KEY = 'alambda.theme';
-  var MAX_FONTS = 20;
+  var MAX_FONTS = 200;
   var MAX_FILE_SIZE = (window.GlyphFontParse && window.GlyphFontParse.MAX_FILE_SIZE) || 80 * 1024 * 1024;
   var SAMPLE_MIN = 8;
   var SAMPLE_MAX = 220;
