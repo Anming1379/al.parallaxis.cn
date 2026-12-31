@@ -11,7 +11,7 @@
   var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   var darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
   var THEME_KEY = 'alambda.theme';
-  var MAX_FONTS = 10;
+  var MAX_FONTS = 20;
   var MAX_FILE_SIZE = (window.GlyphFontParse && window.GlyphFontParse.MAX_FILE_SIZE) || 80 * 1024 * 1024;
   var SAMPLE_MIN = 8;
   var SAMPLE_MAX = 220;
@@ -27,6 +27,8 @@
     fontCount: $('#fontCount'),
     fontPicker: $('#fontPicker'),
     fontSelect: $('#fontSelect'),
+    fontSelectLabel: $('#fontSelectLabel'),
+    fontMenu: $('#fontMenu'),
     previewEmpty: $('#previewEmpty'),
     studio: $('#studio'),
     fontName: $('#fontName'),
@@ -269,6 +271,14 @@
     });
   }
 
+  function evictOldestFont() {
+    var oldest = fonts.shift();
+    if (!oldest) return null;
+    try { document.fonts.delete(oldest.face); } catch (e) {}
+    if (activeId === oldest.id) activeId = fonts.length ? fonts[0].id : null;
+    return oldest;
+  }
+
   async function processFiles(files) {
     var fontFiles = files.filter(isLikelyFont);
     var nonFont = files.length - fontFiles.length;
@@ -280,14 +290,9 @@
     var candidates = [];
     var duplicates = 0;
     var oversized = 0;
-    var overLimit = 0;
 
     for (var i = 0; i < fontFiles.length; i++) {
       var file = fontFiles[i];
-      if (fonts.length + candidates.length >= MAX_FONTS) {
-        overLimit++;
-        continue;
-      }
       if (file.size > MAX_FILE_SIZE) {
         oversized++;
         continue;
@@ -307,7 +312,6 @@
       var reason = [];
       if (duplicates) reason.push(duplicates + ' 个已经载入');
       if (oversized) reason.push(oversized + ' 个超过 80 MB');
-      if (overLimit) reason.push('最多同时放 ' + MAX_FONTS + ' 款');
       if (nonFont) reason.push(nonFont + ' 个不是字体');
       toast('没有新的字体可以载入' + (reason.length ? '：' + reason.join('，') : ''), 'error', 4200);
       return;
@@ -315,6 +319,7 @@
 
     var loaded = 0;
     var failed = 0;
+    var replaced = 0;
     var lastError = null;
 
     for (var j = 0; j < candidates.length; j++) {
@@ -324,6 +329,8 @@
         var font = await window.GlyphFontParse.loadFontFile(current);
         font.id = 'font-' + (++seq);
         font.key = current._key;
+        /* 超过上限时自动替换最先载入的字体 */
+        if (fonts.length >= MAX_FONTS && evictOldestFont()) replaced++;
         fonts.push(font);
         activeId = font.id;
         loaded++;
@@ -337,11 +344,11 @@
 
     if (loaded) {
       var report = ['已载入 ' + loaded + ' 款字体'];
+      if (replaced) report.push('自动替换 ' + replaced + ' 款最早载入的字体');
       if (failed) report.push(failed + ' 款失败');
       if (duplicates) report.push(duplicates + ' 个重复');
       if (oversized) report.push(oversized + ' 个过大');
       if (nonFont) report.push(nonFont + ' 个非字体');
-      if (overLimit) report.push('超过 ' + MAX_FONTS + ' 款上限');
       toast(report.join(' · '), 'ok', 4200);
     } else {
       toast('没有字体载入成功' + (lastError ? '：' + lastError.message : '。'), 'error', 5000);
@@ -381,23 +388,105 @@
     }
   }
 
-  function renderFontPicker() {
-    el.fontSelect.textContent = '';
-    fonts.forEach(function (font) {
-      var option = document.createElement('option');
-      option.value = font.id;
-      option.textContent = font.family;
-      option.title = font.fullName || font.family;
-      el.fontSelect.appendChild(option);
-    });
-    el.fontPicker.hidden = !fonts.length;
-    el.fontSelect.value = activeId || '';
+  function closeFontMenu() {
+    if (!el.fontMenu || !el.fontSelect) return;
+    el.fontMenu.hidden = true;
+    el.fontSelect.setAttribute('aria-expanded', 'false');
   }
 
-  el.fontSelect.addEventListener('change', function () {
-    if (!el.fontSelect.value) return;
-    activeId = el.fontSelect.value;
-    renderAll();
+  function openFontMenu(focusLast) {
+    if (!fonts.length) return;
+    el.fontMenu.hidden = false;
+    el.fontSelect.setAttribute('aria-expanded', 'true');
+    var items = Array.prototype.slice.call(el.fontMenu.querySelectorAll('.font-menu__item'));
+    if (!items.length) return;
+    var index = focusLast ? items.length - 1 : 0;
+    if (!focusLast) {
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].dataset.fontId === activeId) { index = i; break; }
+      }
+    }
+    items[index].focus();
+  }
+
+  function renderFontPicker() {
+    el.fontMenu.textContent = '';
+    fonts.forEach(function (font) {
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'font-menu__item';
+      item.dataset.fontId = font.id;
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', font.id === activeId ? 'true' : 'false');
+      item.textContent = font.family;
+      item.title = font.fullName || font.family;
+      item.style.fontFamily = '"' + font.internalName + '", var(--font-sans)';
+      item.style.fontVariationSettings = axisCss(font);
+      el.fontMenu.appendChild(item);
+    });
+    el.fontPicker.hidden = !fonts.length;
+    var active = activeFont();
+    el.fontSelectLabel.textContent = active ? active.family : '—';
+    el.fontSelect.title = active ? '当前字体：' + active.family + '，点击切换' : '切换字体';
+    closeFontMenu();
+  }
+
+  el.fontSelect.addEventListener('click', function () {
+    if (el.fontMenu.hidden) openFontMenu();
+    else closeFontMenu();
+  });
+
+  el.fontSelect.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      openFontMenu(e.key === 'ArrowUp');
+    } else if (e.key === 'Escape' && !el.fontMenu.hidden) {
+      e.preventDefault();
+      closeFontMenu();
+    }
+  });
+
+  el.fontMenu.addEventListener('click', function (e) {
+    var item = e.target.closest ? e.target.closest('.font-menu__item') : null;
+    if (!item) return;
+    var id = item.dataset.fontId;
+    closeFontMenu();
+    if (id && fonts.some(function (f) { return f.id === id; })) {
+      activeId = id;
+      renderAll();
+    }
+    el.fontSelect.focus();
+  });
+
+  el.fontMenu.addEventListener('keydown', function (e) {
+    var items = Array.prototype.slice.call(el.fontMenu.querySelectorAll('.font-menu__item'));
+    if (!items.length) return;
+    var index = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      items[(index + 1 + items.length) % items.length].focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(index - 1 + items.length) % items.length].focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      items[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      items[items.length - 1].focus();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeFontMenu();
+      el.fontSelect.focus();
+    } else if (e.key === 'Tab') {
+      closeFontMenu();
+    }
+  });
+
+  document.addEventListener('pointerdown', function (e) {
+    if (!el.fontPicker || el.fontPicker.hidden) return;
+    if (el.fontPicker.contains(e.target)) return;
+    closeFontMenu();
   });
 
   function addBadge(text, cls) {

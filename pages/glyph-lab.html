@@ -37,8 +37,15 @@
   </a>
 
   <div class="bar__font" id="fontPicker" hidden>
-    <label class="sr-only" for="fontSelect">当前字体</label>
-    <select class="bar__select" id="fontSelect"></select>
+    <div class="font-pick__wrap">
+      <button class="font-pick" id="fontSelect" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="fontMenu" title="切换字体">
+        <span class="font-pick__name" id="fontSelectLabel">—</span>
+        <svg class="font-pick__chev" viewBox="0 0 12 8" aria-hidden="true">
+          <path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
+        </svg>
+      </button>
+      <div class="font-menu" id="fontMenu" role="listbox" aria-label="已载入字体" hidden></div>
+    </div>
     <button class="icon-btn icon-btn--sm" id="removeBtn" type="button" title="移除当前字体" aria-label="移除当前字体">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true">
         <path d="M6 6l12 12M18 6L6 18" />

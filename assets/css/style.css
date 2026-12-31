@@ -193,6 +193,19 @@ button { cursor: pointer; }
   text-align: center;
 }
 
+/* 隐藏所有滚动条，保留滚动能力 */
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 /* ---------------------------------------------------------------- 顶栏 */
 .bar {
   position: sticky;
@@ -270,6 +283,95 @@ button { cursor: pointer; }
 .bar__select:focus,
 .select:focus { border-color: var(--accent); outline: 0; }
 .bar__select option { background: var(--paper); color: var(--ink); }
+
+/* 自定义字体下拉：字体名用各自字体渲染 */
+.font-pick__wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.font-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  color: var(--ink);
+  text-align: left;
+  transition: border-color var(--t), background-color var(--t), color var(--t);
+}
+.font-pick:hover { border-color: var(--line-strong); }
+.font-pick:focus-visible,
+.font-pick[aria-expanded="true"] { border-color: var(--accent); outline: 0; }
+.font-pick__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-active), var(--font-sans);
+  font-variation-settings: var(--font-axes);
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: .01em;
+}
+.font-pick__chev {
+  flex: none;
+  width: 9px;
+  height: 6px;
+  color: var(--ink-3);
+  transition: transform var(--t), color var(--t);
+}
+.font-pick[aria-expanded="true"] .font-pick__chev {
+  color: var(--accent);
+  transform: rotate(180deg);
+}
+.font-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: min(60vh, 380px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.font-menu[hidden] { display: none; }
+.font-menu__item {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--t), background-color var(--t);
+}
+.font-menu__item:last-child { border-bottom: 0; }
+.font-menu__item:hover,
+.font-menu__item:focus-visible {
+  background: var(--paper-2);
+  color: var(--accent);
+  outline: 0;
+}
+.font-menu__item[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--accent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
 
 .bar__count {
   margin-left: auto;
