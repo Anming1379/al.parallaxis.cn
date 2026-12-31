@@ -494,7 +494,7 @@ button { cursor: pointer; }
 
 .specimen__canvas {
   display: grid;
-  place-items: center;
+  place-items: center start;
   flex: 1;
   min-height: 0;
   padding: clamp(18px, 3vw, 44px);
@@ -503,11 +503,12 @@ button { cursor: pointer; }
 }
 
 .specimen__text {
+  width: 100%;
   max-width: 100%;
   font-size: 88px;
   line-height: 1.1;
   letter-spacing: -.015em;
-  text-align: center;
+  text-align: left;
   text-wrap: pretty;
   overflow-wrap: anywhere;
   outline: none;

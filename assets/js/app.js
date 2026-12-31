@@ -930,7 +930,7 @@
     applySampleSize();
   });
 
-  var SAMPLE_LIMIT = 600;
+  var SAMPLE_LIMIT = 2000;
   var composingSample = false;
 
   function sampleTextFromDisplay() {
