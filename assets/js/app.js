@@ -11,7 +11,7 @@
   var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   var darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
   var THEME_KEY = 'alambda.theme';
-  var MAX_FONTS = 200;
+  var MAX_FONTS = 500;
   var MAX_FILE_SIZE = (window.GlyphFontParse && window.GlyphFontParse.MAX_FILE_SIZE) || 80 * 1024 * 1024;
   var SAMPLE_MIN = 8;
   var SAMPLE_MAX = 220;
@@ -98,6 +98,20 @@
       if (fonts[i].id === activeId) return fonts[i];
     }
     return null;
+  }
+
+  function switchFontByStep(step) {
+    if (fonts.length < 2) return false;
+    var index = -1;
+    for (var i = 0; i < fonts.length; i++) {
+      if (fonts[i].id === activeId) { index = i; break; }
+    }
+    if (index === -1) index = 0;
+    var nextIndex = (index + step + fonts.length) % fonts.length;
+    if (nextIndex === index) return false;
+    activeId = fonts[nextIndex].id;
+    renderAll();
+    return true;
   }
 
   function isLikelyFontName(name) {
@@ -414,7 +428,6 @@
         fonts.push(font);
         activeId = font.id;
         loaded++;
-        renderAll();
       } catch (err) {
         failed++;
         lastError = err;
@@ -507,7 +520,7 @@
     el.fontPicker.hidden = !fonts.length;
     var active = activeFont();
     el.fontSelectLabel.textContent = active ? active.family : '—';
-    el.fontSelect.title = active ? '当前字体：' + active.family + '，点击切换' : '切换字体';
+    el.fontSelect.title = active ? '当前字体：' + active.family + '，点击切换（← / →）' : '切换字体';
     closeFontMenu();
   }
 
@@ -1447,6 +1460,11 @@
     if (key === 'o') {
       e.preventDefault();
       openPicker();
+      return;
+    }
+    if (!e.shiftKey && (key === 'arrowleft' || key === 'arrowright') &&
+        (!el.fontMenu || el.fontMenu.hidden)) {
+      if (switchFontByStep(key === 'arrowleft' ? -1 : 1)) e.preventDefault();
     }
   });
 
