@@ -116,18 +116,18 @@
           <span class="ctrl__title">预览文字</span>
           <span class="ctrl__note">TYPE TO PREVIEW</span>
         </div>
-        <input class="text-input" id="sampleInput" type="text" maxlength="2000" value="Aa 字体 Gg 0123"
-               placeholder="输入要预览的文字…" autocomplete="off" spellcheck="false"
-               aria-label="手动输入预览文字" />
+        <textarea class="text-input" id="sampleInput" rows="3" maxlength="2000"
+                  placeholder="输入要预览的文字，支持换行…" autocomplete="off" spellcheck="false"
+                  aria-label="手动输入预览文字，支持换行">Aa 字体 Gg 0123</textarea>
       </section>
 
       <section class="ctrl">
         <div class="ctrl__head">
           <span class="ctrl__title">字号</span>
-          <span class="ctrl__val" id="sizeValue">88 PX</span>
+          <span class="ctrl__val" id="sizeValue">24 PX</span>
         </div>
-        <input class="range range--size" id="sizeRange" type="range" min="20" max="220" step="1" value="88" aria-label="预览字号" />
-        <div class="ctrl__scale"><span>20</span><span>220</span></div>
+        <input class="range range--size" id="sizeRange" type="range" min="8" max="220" step="1" value="24" aria-label="预览字号" />
+        <div class="ctrl__scale"><span>8</span><span>220</span></div>
       </section>
 
       <section class="ctrl ctrl--axes">

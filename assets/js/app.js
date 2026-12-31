@@ -13,9 +13,9 @@
   var THEME_KEY = 'alambda.theme';
   var MAX_FONTS = 10;
   var MAX_FILE_SIZE = (window.GlyphFontParse && window.GlyphFontParse.MAX_FILE_SIZE) || 80 * 1024 * 1024;
-  var SAMPLE_MIN = 20;
+  var SAMPLE_MIN = 8;
   var SAMPLE_MAX = 220;
-  var SAMPLE_DEFAULT = 88;
+  var SAMPLE_DEFAULT = 24;
 
   var el = {
     themeBtn: $('#themeBtn'),
@@ -64,8 +64,8 @@
   var seq = 0;
   var loadChain = Promise.resolve();
   var toastTimer = 0;
-  /* 窄屏用更小的默认字号，滑杆范围不变 */
-  var sampleSize = window.innerWidth < 720 ? 44 : SAMPLE_DEFAULT;
+  /* 默认字号 24px，各端一致；滑杆范围 8–220 */
+  var sampleSize = SAMPLE_DEFAULT;
 
   // ---------------------------------------------------------------- 小工具
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -365,6 +365,10 @@
 
     renderFontPicker();
     applyActiveFont(active);
+    paintSampleText(
+      sampleTextFromDisplay(),
+      document.activeElement === el.display ? getDisplaySelection() : null
+    );
 
     if (active) {
       renderStage(active);
@@ -931,20 +935,30 @@
   });
 
   var SAMPLE_LIMIT = 2000;
+  var SAMPLE_SENTINEL = '\u200B';
   var composingSample = false;
 
+  function stripSampleSentinel(value) {
+    return String(value == null ? '' : value).split(SAMPLE_SENTINEL).join('');
+  }
+
   function sampleTextFromDisplay() {
-    return el.display.textContent || '';
+    return stripSampleSentinel(el.display.textContent || '');
   }
 
   function clampSampleText(value) {
-    var text = String(value == null ? '' : value);
+    var text = stripSampleSentinel(value);
     var chars = Array.from(text);
     return chars.length > SAMPLE_LIMIT ? chars.slice(0, SAMPLE_LIMIT).join('') : text;
   }
 
   function placeCaretAtEnd(node) {
     if (!node) return;
+    if (node === el.display) {
+      var end = sampleTextFromDisplay().length;
+      restoreDisplaySelection({ start: end, end: end });
+      return;
+    }
     var range = document.createRange();
     range.selectNodeContents(node);
     range.collapse(false);
@@ -961,17 +975,181 @@
     el.displayCount.textContent = count + (count === 1 ? ' CHARACTER' : ' CHARACTERS');
   }
 
+  function activeCharMap() {
+    var font = activeFont();
+    if (font && font.cmap && typeof font.cmap.has === 'function' && font.cmap.size) return font.cmap;
+    return null;
+  }
+
+  function isMissingGlyph(ch, cmap) {
+    if (!cmap) return false;
+    var cp = ch.codePointAt(0);
+    if (cp === 10 || cp === 13 || cp === 32 || cp === 9 || cp === 0x200b) return false;
+    if (/\s/.test(ch) || cp < 32 || (cp >= 0x7f && cp <= 0x9f)) return false;
+    return !cmap.has(cp);
+  }
+
+  function buildSampleFragment(text) {
+    var cmap = activeCharMap();
+    var frag = document.createDocumentFragment();
+    var chars = Array.from(text);
+    var run = '';
+    var runMissing = false;
+
+    function flush() {
+      if (!run) return;
+      if (runMissing) {
+        var span = document.createElement('span');
+        span.className = 'sample-miss';
+        span.textContent = run;
+        var runChars = Array.from(run);
+        span.title = '当前字体缺少：' + (runChars.length > 12 ? runChars.slice(0, 12).join('') + '…' : run);
+        frag.appendChild(span);
+      } else {
+        frag.appendChild(document.createTextNode(run));
+      }
+      run = '';
+      runMissing = false;
+    }
+
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      var miss = isMissingGlyph(ch, cmap);
+      if (run && miss !== runMissing) flush();
+      runMissing = miss;
+      run += ch;
+    }
+    flush();
+    return frag;
+  }
+
+  function textHasMissing(text) {
+    var cmap = activeCharMap();
+    if (!cmap) return false;
+    var chars = Array.from(text);
+    for (var i = 0; i < chars.length; i++) {
+      if (isMissingGlyph(chars[i], cmap)) return true;
+    }
+    return false;
+  }
+
+  function getDisplaySelection() {
+    var selection = window.getSelection();
+    if (!selection || !selection.rangeCount) return null;
+    var range = selection.getRangeAt(0);
+    if (!el.display.contains(range.startContainer) || !el.display.contains(range.endContainer)) return null;
+    function offsetOf(node, offset) {
+      var r = document.createRange();
+      r.selectNodeContents(el.display);
+      r.setEnd(node, offset);
+      return stripSampleSentinel(r.toString()).length;
+    }
+    return {
+      start: offsetOf(range.startContainer, range.startOffset),
+      end: offsetOf(range.endContainer, range.endOffset)
+    };
+  }
+
+  function restoreDisplaySelection(saved) {
+    if (!saved) return;
+    var walker = document.createTreeWalker(el.display, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    var current;
+    while ((current = walker.nextNode())) nodes.push(current);
+    var selection = window.getSelection();
+    if (!selection) return;
+    var range = document.createRange();
+    if (!nodes.length) {
+      range.selectNodeContents(el.display);
+      range.collapse(false);
+    } else {
+      var canonicalTotal = sampleTextFromDisplay().length;
+      function locate(pos) {
+        if (pos >= canonicalTotal) {
+          var last = nodes[nodes.length - 1];
+          return { node: last, offset: last.data.length };
+        }
+        var acc = 0;
+        for (var i = 0; i < nodes.length; i++) {
+          var data = nodes[i].data;
+          var clean = stripSampleSentinel(data);
+          if (pos <= acc + clean.length) {
+            var want = pos - acc;
+            var unit = 0;
+            var seen = 0;
+            for (; unit < data.length; unit++) {
+              if (data.charAt(unit) === SAMPLE_SENTINEL) continue;
+              if (seen >= want) break;
+              seen++;
+            }
+            return { node: nodes[i], offset: unit };
+          }
+          acc += clean.length;
+        }
+        var lastNode = nodes[nodes.length - 1];
+        return { node: lastNode, offset: lastNode.data.length };
+      }
+      var startAt = locate(Math.max(0, saved.start));
+      var endAt = locate(Math.max(0, saved.end));
+      range.setStart(startAt.node, startAt.offset);
+      range.setEnd(endAt.node, endAt.offset);
+    }
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
+  /* 写入纯文字（textarea、预设、初始化），同时按当前字体重新高亮缺字 */
+  function setDisplayContent(text) {
+    el.display.textContent = '';
+    el.display.appendChild(buildSampleFragment(text));
+    /* 行尾换行后补一个零宽哨兵，避免 Chromium 把新字符插到换行前面 */
+    if (text && text.charAt(text.length - 1) === '\n') {
+      el.display.appendChild(document.createTextNode(SAMPLE_SENTINEL));
+    }
+  }
+
+  /* 只在需要、缺字高亮或行尾哨兵变化时重建样张 DOM，避免打断普通输入 */
+  function paintSampleText(text, selection) {
+    var raw = el.display.textContent || '';
+    var hasSentinel = raw.indexOf(SAMPLE_SENTINEL) !== -1;
+    var wantsSentinel = text.charAt(text.length - 1) === '\n';
+    var hasSpans = !!el.display.querySelector('.sample-miss');
+    if (!hasSpans && hasSentinel === wantsSentinel && !textHasMissing(text)) return;
+    setDisplayContent(text);
+    restoreDisplaySelection(selection);
+  }
+
   /* source: 'input' 来自右侧输入框，'display' 来自样张直接编辑，其余为两者都写入 */
   function syncSample(text, source) {
     text = String(text == null ? '' : text);
-    if (source !== 'display' && el.display.textContent !== text) {
-      el.display.textContent = text;
-    }
+    if (source !== 'display') setDisplayContent(text);
     if (source !== 'input' && el.sampleInput.value !== text) {
       el.sampleInput.value = text;
     }
     el.display.classList.toggle('is-empty', !text);
     updateSampleCount(text);
+  }
+
+  function insertDisplayText(value) {
+    var selection = window.getSelection();
+    if (!selection || !selection.rangeCount) return false;
+    var range = selection.getRangeAt(0);
+    if (!el.display.contains(range.commonAncestorContainer)) return false;
+    var current = sampleTextFromDisplay();
+    var remaining = SAMPLE_LIMIT - (Array.from(current).length - Array.from(range.toString()).length);
+    if (remaining <= 0) return false;
+    var chars = Array.from(stripSampleSentinel(value));
+    if (!chars.length) return false;
+    var text = chars.length > remaining ? chars.slice(0, remaining).join('') : chars.join('');
+    range.deleteContents();
+    var node = document.createTextNode(text);
+    range.insertNode(node);
+    range.setStartAfter(node);
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    el.display.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
   }
 
   el.sampleInput.addEventListener('input', function () {
@@ -986,27 +1164,32 @@
 
   el.display.addEventListener('compositionend', function () {
     composingSample = false;
+    var selection = getDisplaySelection();
     var text = clampSampleText(sampleTextFromDisplay());
-    if (text !== sampleTextFromDisplay()) {
-      el.display.textContent = text;
-      placeCaretAtEnd(el.display);
-    }
-    syncSample(text, 'display');
+    setDisplayContent(text);
+    restoreDisplaySelection(selection);
+    if (el.sampleInput.value !== text) el.sampleInput.value = text;
+    el.display.classList.toggle('is-empty', !text);
+    updateSampleCount(text);
   });
 
   el.display.addEventListener('input', function () {
+    if (composingSample) {
+      var composingText = sampleTextFromDisplay();
+      if (el.sampleInput.value !== composingText) el.sampleInput.value = composingText;
+      el.display.classList.toggle('is-empty', !composingText);
+      updateSampleCount(composingText);
+      return;
+    }
+    var selection = getDisplaySelection();
     var raw = sampleTextFromDisplay();
     var text = clampSampleText(raw);
-    if (!composingSample) {
-      if (text !== raw) {
-        el.display.textContent = text;
-        placeCaretAtEnd(el.display);
-        raw = text;
-      } else if (!raw && el.display.innerHTML !== '') {
-        /* 删空后清掉浏览器残留的 <br>，让占位提示正常出现 */
-        el.display.textContent = '';
-        placeCaretAtEnd(el.display);
-      }
+    if (text !== raw || (!text && el.display.innerHTML !== '')) {
+      setDisplayContent(text);
+      restoreDisplaySelection(selection);
+      raw = text;
+    } else {
+      paintSampleText(raw, selection);
     }
     if (el.sampleInput.value !== text) el.sampleInput.value = text;
     el.display.classList.toggle('is-empty', !raw);
@@ -1014,13 +1197,32 @@
   });
 
   el.display.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !e.isComposing) e.preventDefault();
+    if (e.isComposing) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      insertDisplayText('\n');
+      return;
+    }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'Backspace' || e.key === 'Delete')) {
+      var selection = getDisplaySelection();
+      var text = sampleTextFromDisplay();
+      if (text.charAt(text.length - 1) === '\n' && selection &&
+          selection.start === selection.end && selection.start === text.length) {
+        e.preventDefault();
+        if (e.key === 'Backspace') {
+          var next = text.slice(0, -1);
+          setDisplayContent(next);
+          restoreDisplaySelection({ start: next.length, end: next.length });
+          syncSample(next, 'display');
+        }
+      }
+    }
   });
 
-  /* 失焦时把浏览器可能插入的 <br>/<div> 归一成纯文字 */
+  /* 失焦时把浏览器可能插入的 <br>/<div> 归一成纯文字，同时保留缺字高亮 */
   el.display.addEventListener('blur', function () {
     var text = sampleTextFromDisplay();
-    el.display.textContent = text;
+    setDisplayContent(text);
     syncSample(text, 'display');
   });
 
@@ -1028,30 +1230,8 @@
     e.preventDefault();
     var clipboard = e.clipboardData || window.clipboardData;
     var text = clipboard ? clipboard.getData('text/plain') : '';
-    text = String(text || '').replace(/\r\n?/g, '\n').replace(/[\n\t]+/g, ' ');
-    var selection = window.getSelection();
-    if (!selection || !selection.rangeCount) return;
-    var range = selection.getRangeAt(0);
-    if (!el.display.contains(range.commonAncestorContainer)) return;
-    var current = sampleTextFromDisplay();
-    var remaining = SAMPLE_LIMIT - (Array.from(current).length - Array.from(range.toString()).length);
-    if (remaining <= 0) return;
-    var chars = Array.from(text);
-    if (chars.length > remaining) text = chars.slice(0, remaining).join('');
-    range.deleteContents();
-    var node = document.createTextNode(text);
-    range.insertNode(node);
-    range.setStartAfter(node);
-    range.collapse(true);
-    selection.removeAllRanges();
-    selection.addRange(range);
-    var next = sampleTextFromDisplay();
-    if (Array.from(next).length > SAMPLE_LIMIT) {
-      next = clampSampleText(next);
-      el.display.textContent = next;
-      placeCaretAtEnd(el.display);
-    }
-    syncSample(next, 'display');
+    text = String(text || '').replace(/\r\n?/g, '\n').replace(/\t/g, ' ');
+    insertDisplayText(text);
   });
 
   /* 点击样张空白处也能直接开始输入 */
