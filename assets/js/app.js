@@ -34,6 +34,7 @@
     fontBadges: $('#fontBadges'),
     removeBtn: $('#removeBtn'),
     display: $('#display'),
+    sampleInput: $('#sampleInput'),
     displayCount: $('#displayCount'),
     presets: $('#presets'),
     sizeRange: $('#sizeRange'),
@@ -929,23 +930,114 @@
     applySampleSize();
   });
 
-  function updateSampleCount() {
-    var text = el.display.textContent || '';
+  var SAMPLE_LIMIT = 600;
+  var composingSample = false;
+
+  function sampleTextFromDisplay() {
+    return el.display.textContent || '';
+  }
+
+  function clampSampleText(value) {
+    var text = String(value == null ? '' : value);
+    var chars = Array.from(text);
+    return chars.length > SAMPLE_LIMIT ? chars.slice(0, SAMPLE_LIMIT).join('') : text;
+  }
+
+  function placeCaretAtEnd(node) {
+    if (!node) return;
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    range.collapse(false);
+    var selection = window.getSelection();
+    if (selection) {
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  }
+
+  function updateSampleCount(text) {
+    if (typeof text !== 'string') text = sampleTextFromDisplay();
     var count = Array.from(text).length;
     el.displayCount.textContent = count + (count === 1 ? ' CHARACTER' : ' CHARACTERS');
   }
 
-  el.display.addEventListener('input', updateSampleCount);
+  /* source: 'input' 来自右侧输入框，'display' 来自样张直接编辑，其余为两者都写入 */
+  function syncSample(text, source) {
+    text = String(text == null ? '' : text);
+    if (source !== 'display' && el.display.textContent !== text) {
+      el.display.textContent = text;
+    }
+    if (source !== 'input' && el.sampleInput.value !== text) {
+      el.sampleInput.value = text;
+    }
+    el.display.classList.toggle('is-empty', !text);
+    updateSampleCount(text);
+  }
+
+  el.sampleInput.addEventListener('input', function () {
+    var text = clampSampleText(el.sampleInput.value);
+    if (text !== el.sampleInput.value) el.sampleInput.value = text;
+    syncSample(text, 'input');
+  });
+
+  el.display.addEventListener('compositionstart', function () {
+    composingSample = true;
+  });
+
+  el.display.addEventListener('compositionend', function () {
+    composingSample = false;
+    var text = clampSampleText(sampleTextFromDisplay());
+    if (text !== sampleTextFromDisplay()) {
+      el.display.textContent = text;
+      placeCaretAtEnd(el.display);
+    }
+    syncSample(text, 'display');
+  });
+
+  el.display.addEventListener('input', function () {
+    var raw = sampleTextFromDisplay();
+    var text = clampSampleText(raw);
+    if (!composingSample) {
+      if (text !== raw) {
+        el.display.textContent = text;
+        placeCaretAtEnd(el.display);
+        raw = text;
+      } else if (!raw && el.display.innerHTML !== '') {
+        /* 删空后清掉浏览器残留的 <br>，让占位提示正常出现 */
+        el.display.textContent = '';
+        placeCaretAtEnd(el.display);
+      }
+    }
+    if (el.sampleInput.value !== text) el.sampleInput.value = text;
+    el.display.classList.toggle('is-empty', !raw);
+    updateSampleCount(raw);
+  });
+
+  el.display.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.isComposing) e.preventDefault();
+  });
+
+  /* 失焦时把浏览器可能插入的 <br>/<div> 归一成纯文字 */
+  el.display.addEventListener('blur', function () {
+    var text = sampleTextFromDisplay();
+    el.display.textContent = text;
+    syncSample(text, 'display');
+  });
 
   el.display.addEventListener('paste', function (e) {
     e.preventDefault();
     var clipboard = e.clipboardData || window.clipboardData;
     var text = clipboard ? clipboard.getData('text/plain') : '';
-    text = String(text || '').replace(/\r/g, '').slice(0, 600);
+    text = String(text || '').replace(/\r\n?/g, '\n').replace(/[\n\t]+/g, ' ');
     var selection = window.getSelection();
     if (!selection || !selection.rangeCount) return;
     var range = selection.getRangeAt(0);
     if (!el.display.contains(range.commonAncestorContainer)) return;
+    var current = sampleTextFromDisplay();
+    var remaining = SAMPLE_LIMIT - (Array.from(current).length - Array.from(range.toString()).length);
+    if (remaining <= 0) return;
+    var chars = Array.from(text);
+    if (chars.length > remaining) text = chars.slice(0, remaining).join('');
     range.deleteContents();
     var node = document.createTextNode(text);
     range.insertNode(node);
@@ -953,23 +1045,32 @@
     range.collapse(true);
     selection.removeAllRanges();
     selection.addRange(range);
-    updateSampleCount();
+    var next = sampleTextFromDisplay();
+    if (Array.from(next).length > SAMPLE_LIMIT) {
+      next = clampSampleText(next);
+      el.display.textContent = next;
+      placeCaretAtEnd(el.display);
+    }
+    syncSample(next, 'display');
   });
+
+  /* 点击样张空白处也能直接开始输入 */
+  (function () {
+    var canvas = el.display.parentElement;
+    if (!canvas) return;
+    canvas.addEventListener('click', function (e) {
+      if (e.target === el.display || el.display.contains(e.target)) return;
+      el.display.focus();
+      placeCaretAtEnd(el.display);
+    });
+  })();
 
   el.presets.addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('button[data-sample]') : null;
     if (!btn) return;
-    el.display.textContent = btn.getAttribute('data-sample') || '';
-    updateSampleCount();
+    syncSample(clampSampleText(btn.getAttribute('data-sample') || ''), 'presets');
     el.display.focus();
-    var range = document.createRange();
-    range.selectNodeContents(el.display);
-    range.collapse(false);
-    var selection = window.getSelection();
-    if (selection) {
-      selection.removeAllRanges();
-      selection.addRange(range);
-    }
+    placeCaretAtEnd(el.display);
   });
 
   // ---------------------------------------------------------------- 全局快捷键 / 收尾
@@ -1018,7 +1119,7 @@
   })();
 
   applySampleSize();
-  updateSampleCount();
+  syncSample(sampleTextFromDisplay(), 'init');
   renderAll();
 
 })();

@@ -499,6 +499,7 @@ button { cursor: pointer; }
   min-height: 0;
   padding: clamp(18px, 3vw, 44px);
   overflow: auto;
+  cursor: text;
 }
 
 .specimen__text {
@@ -514,7 +515,8 @@ button { cursor: pointer; }
   transition: color .5s var(--ease);
 }
 .specimen__text:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-.specimen__text:empty::before {
+.specimen__text:empty::before,
+.specimen__text.is-empty::before {
   content: attr(data-placeholder);
   font-family: var(--font-sans);
   font-size: 22px;
@@ -606,6 +608,29 @@ button { cursor: pointer; }
   transition: color var(--t);
 }
 .link-btn:hover { color: var(--accent); }
+
+/* 手动输入预览文字 */
+.text-input {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-top: 10px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  font: inherit;
+  font-size: 12.5px;
+  letter-spacing: .01em;
+  color: var(--ink);
+  transition: border-color var(--t), background-color var(--t);
+}
+.text-input::placeholder { color: var(--ink-3); }
+.text-input:hover { border-color: var(--line-strong); }
+.text-input:focus {
+  border-color: var(--accent);
+  background: var(--paper);
+  outline: 0;
+}
 
 /* 滑杆 */
 .range {
@@ -1111,6 +1136,7 @@ button { cursor: pointer; }
   .icon-btn--sm { width: 34px; height: 34px; }
   .btn--solid { height: 40px; }
   .presets button { min-height: 36px; padding: 0 13px; }
+  .text-input { height: 40px; font-size: 16px; }
   .link-btn { padding: 8px 0 8px 8px; }
   .range { height: 30px; }
   .range::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -7px; }

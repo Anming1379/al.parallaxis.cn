@@ -95,7 +95,7 @@
 
       <div class="specimen__canvas">
         <div class="specimen__text font-apply" id="display" contenteditable="true" spellcheck="false"
-             role="textbox" aria-label="预览文字" data-placeholder="输入一些文字…">Aa 字体 Gg 0123</div>
+             role="textbox" aria-label="预览文字，可直接编辑" data-placeholder="输入一些文字…">Aa 字体 Gg 0123</div>
       </div>
 
       <footer class="specimen__foot">
@@ -111,6 +111,16 @@
     </article>
 
     <aside class="panel" aria-label="字体参数">
+      <section class="ctrl">
+        <div class="ctrl__head">
+          <span class="ctrl__title">预览文字</span>
+          <span class="ctrl__note">TYPE TO PREVIEW</span>
+        </div>
+        <input class="text-input" id="sampleInput" type="text" maxlength="600" value="Aa 字体 Gg 0123"
+               placeholder="输入要预览的文字…" autocomplete="off" spellcheck="false"
+               aria-label="手动输入预览文字" />
+      </section>
+
       <section class="ctrl">
         <div class="ctrl__head">
           <span class="ctrl__title">字号</span>
